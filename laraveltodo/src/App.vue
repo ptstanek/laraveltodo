@@ -9,7 +9,7 @@ onMounted(async () => {
   try {
     version.value = await api_getVersion();
     console.log('VERSION RESPONSE: ' + JSON.stringify(version.value));
-    await refreshTodos();
+    refreshTodos();
   }
   catch(error) {
     version.value = 'NO VERSION';
@@ -28,14 +28,14 @@ const toastModel = ref(false);
 const toastText = ref('');
 const toastTimeout = ref(1000);
 
-const addTodo = () => {
+const addTodo = async () => {
   if(textFieldModel.value == '') {
     toastText.value = "Todo text is empty."
     toastModel.value = true;
     return;
   }
   // todoItems.value.push({title: textFieldModel.value, complete: false});
-  api_newTodo(textFieldModel.value);
+  await api_newTodo(textFieldModel.value);
   textFieldModel.value = ''; // clear the textbox
   toastText.value = "Added new item.";
   toastModel.value = true;
@@ -43,14 +43,14 @@ const addTodo = () => {
   refreshTodos();
 }
 
-const toggleComplete = (item: TodoItem) => {
+const toggleComplete = async (item: TodoItem) => {
   console.log("toggled item complete");
   item.completed = !item.completed;
-  api_toggleCompleted(item.id);
+  await api_toggleCompleted(item.id);
 };
 
-const deleteItem = (item: TodoItem) => {
-  api_deleteItem(item.id);
+const deleteItem = async (item: TodoItem) => {
+  await api_deleteItem(item.id);
   toastText.value = "Deleted item.";
   toastModel.value = true;
   refreshTodos();
